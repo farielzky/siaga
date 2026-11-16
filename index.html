@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>SIAGA: SOS dan fasilitas darurat terdekat</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("siaga_theme") ||
+          (matchMedia("(prefers-color-scheme:dark)").matches
+            ? "dark"
+            : "light");
+      } catch (e) {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="siaga.css" />
+    <script src="vendor/leaflet/leaflet.js" defer></script>
+    <script src="siaga.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#panel">Lewati ke panel darurat</a>
+    <div class="app">
+      <header class="top">
+        <h1 class="brand"><i aria-hidden="true"></i>SIAGA</h1>
+        <p class="gps" id="gps" role="status">
+          <span class="gd" id="gd" aria-hidden="true"></span
+          ><span id="gs">Mencari sinyal GPS</span>
+        </p>
+        <button class="btn sm" id="th" type="button" aria-pressed="false">
+          Mode gelap
+        </button>
+      </header>
+      <main>
+        <div class="panel" id="panel" tabindex="-1">
+          <section class="sos" id="sc" aria-label="Kontrol SOS">
+            <div class="sosrow">
+              <button
+                class="sosbtn"
+                id="sb"
+                type="button"
+                aria-describedby="sd"
+              >
+                <span class="fill" id="fl"></span
+                ><span class="lbl"
+                  >SOS</span
+                ></button
+              ><a class="btn" href="tel:112">Telepon 112</a>
+            </div>
+            <p class="sosnote" id="sd" role="status">
+              Rute ke fasilitas terdekat dibuka dan pesan berisi koordinat Anda
+              disiapkan.
+            </p>
+            <div class="sosrun">
+              <span class="timer" id="tm" aria-hidden="true">00:00</span
+              ><button class="btn" id="cn" type="button">Batalkan SOS</button>
+            </div>
+          </section>
+          <section class="sec focus" aria-labelledby="fh">
+            <h2 class="lab" id="fh">Tujuan terpilih</h2>
+            <div id="fc" aria-live="polite"></div>
+          </section>
+          <section class="sec" aria-labelledby="lh">
+            <h2 class="vh" id="lh">Fasilitas di sekitar Anda</h2>
+            <div
+              class="flt"
+              id="ch"
+              role="group"
+              aria-label="Jenis fasilitas"
+            ></div>
+            <div id="ls"></div>
+          </section>
+          <details class="fold" id="dm">
+            <summary>Pesan darurat</summary>
+            <div class="fb">
+              <label for="ms">Teks yang akan dikirim</label
+              ><textarea id="ms" readonly></textarea>
+              <div class="acts" style="margin-top: 10px">
+                <button class="btn" id="cp" type="button">Salin pesan</button
+                ><button class="btn pri" id="sh" type="button">
+                  Bagikan pesan
+                </button>
+              </div>
+            </div>
+          </details>
+          <details class="fold" id="dc">
+            <summary>Kontak darurat</summary>
+            <div class="fb">
+              <div id="cl"></div>
+              <div class="form">
+                <div>
+                  <label for="cn1">Nama</label
+                  ><input id="cn1" autocomplete="off" />
+                </div>
+                <div>
+                  <label for="cp1">Nomor telepon</label
+                  ><input
+                    id="cp1"
+                    inputmode="tel"
+                    placeholder="08xxxxxxxxxx"
+                    autocomplete="off"
+                  />
+                </div>
+                <button class="btn pri" id="ad" type="button">
+                  Simpan kontak
+                </button>
+              </div>
+              <p class="err" id="ce" role="alert" hidden></p>
+            </div>
+          </details>
+          <nav class="nums" aria-label="Nomor darurat nasional">
+            <a href="tel:112"><b>112</b>Darurat umum</a
+            ><a href="tel:110"><b>110</b>Polisi</a
+            ><a href="tel:113"><b>113</b>Pemadam</a
+            ><a href="tel:119"><b>119</b>Ambulans</a>
+          </nav>
+          <footer>
+            <p class="foot">
+              Peta dan fasilitas: OpenStreetMap. Rute: OSRM. Aplikasi ini tidak
+              menggantikan layanan darurat resmi.
+            </p>
+          </footer>
+        </div>
+        <section class="mapwrap" aria-label="Peta lokasi dan fasilitas">
+          <div id="map"></div>
+          <div class="mctl">
+            <div class="seg" id="rg" role="group" aria-label="Radius pencarian">
+              <button type="button" data-r="1000" aria-pressed="false">
+                1 km</button
+              ><button type="button" data-r="2000" aria-pressed="true">
+                2 km</button
+              ><button type="button" data-r="5000" aria-pressed="false">
+                5 km
+              </button>
+            </div>
+            <button class="mbtn" id="loc" type="button">Perbarui lokasi</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
