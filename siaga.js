@@ -46,7 +46,8 @@ let P = {
   info = "",
   err = "",
   reqId = 0,
-  routeId = 0;
+  routeId = 0,
+  userPick = false; // true jika pengguna sudah memilih fasilitas sendiri
 try {
   CT = JSON.parse(localStorage.getItem("siaga_ct") || "[]");
 } catch (e) {}
@@ -88,9 +89,11 @@ const fp = (m) =>
     ? [String(Math.round(m)), "m"]
     : [(m / 1000).toFixed(1).replace(".", ","), "km"];
 const fd = (m) => fp(m).join(" ");
+// p.rr = hasil rute jalan {d: jarak m, t: detik}; belum ada = masih perkiraan garis lurus
+const eff = (p) => (p.rr ? p.rr.d : p.d * 1.3);
 const mins = (p) =>
-  p.rt
-    ? Math.max(1, Math.round(p.rt.t / 60))
+  p.rr
+    ? Math.max(1, Math.round(p.rr.t / 60))
     : Math.max(1, Math.round((p.d * 1.35) / 500));
 const tel = (p) => {
   p = p.replace(/\D/g, "");
@@ -144,7 +147,10 @@ function pins() {
         iconSize: [28, 28],
       }),
     }).addTo(mk);
-    m.on("click", () => pick(p.id, true));
+    m.on("click", () => {
+      userPick = true;
+      pick(p.id, true);
+    });
   });
 }
 /* data */
@@ -230,6 +236,7 @@ async function nom() {
 }
 function done(c, note) {
   POI = c;
+  userPick = false;
   rec();
   status = "ready";
   info = note || "";
@@ -240,6 +247,43 @@ function done(c, note) {
   if (f) SEL = f.id;
   renderAll();
   if (f) pick(f.id, !!SOS);
+  loadTable(reqId);
+}
+// Ambil jarak dan waktu rute jalan untuk 40 fasilitas terdekat dalam SATU request
+async function loadTable(id) {
+  const top = POI.slice(0, 40);
+  if (!top.length) return;
+  const cs = [[P.lng, P.lat], ...top.map((p) => [p.lng, p.lat])]
+    .map((c) => c.join(","))
+    .join(";");
+  try {
+    const r = await ft(
+      `https://router.project-osrm.org/table/v1/driving/${cs}?sources=0&annotations=distance,duration`,
+      {},
+      10000,
+    );
+    const o = await r.json();
+    if (id !== reqId) return; // pencarian sudah diganti
+    top.forEach((p, i) => {
+      const d = o.distances[0][i + 1],
+        t = o.durations[0][i + 1];
+      if (d != null && t != null) p.rr = { d, t };
+    });
+  } catch (e) {
+    return; // gagal: daftar tetap memakai perkiraan bertanda ≈
+  }
+  rec();
+  if (!userPick) {
+    // pengguna belum memilih sendiri: pilih ulang yang terdekat menurut jarak jalan
+    const f = SOS
+      ? sosTarget()
+      : vis().find((p) => p.t !== "apo") || vis()[0];
+    if (f && f.id !== SEL) pick(f.id, !!SOS);
+  }
+  renderFocus();
+  renderList();
+  pins();
+  renderContacts();
 }
 async function load() {
   const id = ++reqId;
@@ -304,7 +348,7 @@ function rec() {
     p.d = hav(P.lat, P.lng, p.lat, p.lng);
     p.b = brg(P.lat, P.lng, p.lat, p.lng);
   });
-  POI.sort((a, b) => a.d - b.d);
+  POI.sort((a, b) => eff(a) - eff(b));
 }
 async function route(p, fit) {
   const id = ++routeId;
@@ -322,6 +366,7 @@ async function route(p, fit) {
         ),
         o = (await r.json()).routes[0];
       p.rt = { d: o.distance, t: o.duration, g: o.geometry };
+      p.rr = { d: o.distance, t: o.duration };
     } catch (e) {
       p.rtErr = true;
     }
@@ -384,7 +429,7 @@ function renderFocus() {
     el.innerHTML = `<p class="msg">${F === "all" ? "Tidak ada fasilitas ditemukan sampai radius 10 km. Data OpenStreetMap di area ini mungkin belum lengkap." : "Tidak ada " + T[F].l.toLowerCase() + " dalam radius ini. Perbesar radius atau ganti jenis."}</p><button class="btn" type="button" data-act="retry">Cari ulang</button>`;
     return;
   }
-  const [dv, du] = fp(s.rt ? s.rt.d : s.d),
+  const [dv, du] = fp(s.rr ? s.rr.d : s.d),
     ph = (s.tags.phone || s.tags["contact:phone"] || "").split(";")[0].trim(),
     num = ph ? ph.replace(/[^\d+]/g, "") : T[s.t].n;
   const ad = [s.tags["addr:street"], s.tags["addr:housenumber"]]
@@ -396,7 +441,7 @@ function renderFocus() {
   const igd = s.tags.emergency === "yes" ? " · Ada IGD" : "";
   el.innerHTML = `<div class="fname">${esc(s.name)}</div><div class="fmeta">${T[s.t].l}, arah ${dir(s.b)}${ad ? " · " + esc(ad) : ""}${esc(igd)}${esc(oh)}</div>
 <div class="read"><span><span class="big">${dv}</span><span class="u">${du}</span></span><span><span class="big">${mins(s)}</span><span class="u">menit</span></span></div>
-<p class="fsrc">${s.rt ? "Jarak dan waktu menurut rute jalan." : s.rtErr ? "Rute jalan tidak tersedia, memakai jarak lurus." : "Menghitung rute jalan"}</p>
+<p class="fsrc">${s.rr ? "Jarak dan waktu menurut rute jalan." : s.rtErr ? "Rute jalan tidak tersedia, memakai jarak lurus (perkiraan)." : "Menghitung rute jalan, angka sementara berupa perkiraan"}</p>
 <div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${P.lat},${P.lng}&destination=${s.lat},${s.lng}&travelmode=driving">Buka rute di Google Maps</a>${num ? `<a class="btn" href="tel:${esc(num)}">Telepon ${esc(ph || num)}</a>` : ""}</div>`;
 }
 function renderChips() {
@@ -433,7 +478,7 @@ function renderList() {
       .slice(0, 14)
       .map(
         (p) =>
-          `<button class="row" type="button" data-id="${p.id}" aria-pressed="${SEL === p.id}"><span class="k" aria-hidden="true">${T[p.t].k}</span><span><span class="rn">${esc(p.name)}</span><br><span class="rm">${T[p.t].l}, ${dir(p.b)}</span></span><span class="rd">${fd(p.rt ? p.rt.d : p.d)}<small>${mins(p)} menit</small></span></button>`,
+          `<button class="row" type="button" data-id="${p.id}" aria-pressed="${SEL === p.id}"><span class="k" aria-hidden="true">${T[p.t].k}</span><span><span class="rn">${esc(p.name)}</span><br><span class="rm">${T[p.t].l}, ${dir(p.b)}</span></span><span class="rd">${p.rr ? "" : "≈ "}${fd(p.rr ? p.rr.d : p.d)}<small>${p.rr ? "" : "≈ "}${mins(p)} menit</small></span></button>`,
       )
       .join("");
   if (info) h += `<p class="note">${esc(info)}</p>`;
@@ -462,7 +507,7 @@ function locText() {
 function msg() {
   const n = POI.find((p) => p.t !== "apo") || POI[0],
     l = n && (P.live || P.manual || P.fix)
-      ? `\nFasilitas terdekat: ${n.name}, ${fd(n.d)} arah ${dir(n.b)}.`
+      ? `\nFasilitas terdekat: ${n.name}, ${fd(n.rr ? n.rr.d : n.d)} arah ${dir(n.b)}.`
       : "";
   return `DARURAT. Saya butuh bantuan segera.\n${KOND[$("#et").value]}\n${locText()}\nWaktu: ${new Date().toLocaleString("id-ID")}${l}`;
 }
@@ -504,7 +549,10 @@ document.addEventListener("click", (e) => {
       renderList();
       pins();
     }
-  } else if (t.dataset.id) pick(t.dataset.id, true);
+  } else if (t.dataset.id) {
+    userPick = true;
+    pick(t.dataset.id, true);
+  }
   else if (t.dataset.del != null) {
     CT.splice(+t.dataset.del, 1);
     sv();
