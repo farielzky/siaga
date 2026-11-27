@@ -2,23 +2,24 @@
 const $ = (s) => document.querySelector(s);
 const T = {
   rs: { l: "Rumah sakit", k: "R", n: "119" },
+  kl: { l: "Klinik", k: "K", n: "" },
   pol: { l: "Polisi", k: "P", n: "110" },
   dam: { l: "Pemadam", k: "D", n: "113" },
   apo: { l: "Apotek", k: "A", n: "" },
 };
 const AM = {
     hospital: "rs",
-    clinic: "rs",
-    doctors: "rs",
+    clinic: "kl",
+    doctors: "kl",
     police: "pol",
     fire_station: "dam",
     pharmacy: "apo",
   },
   HM = {
     hospital: "rs",
-    clinic: "rs",
-    doctor: "rs",
-    centre: "rs",
+    clinic: "kl",
+    doctor: "kl",
+    centre: "kl",
     pharmacy: "apo",
   };
 const OVP = [
@@ -30,6 +31,9 @@ let P = {
     lng: 110.3671,
     acc: null,
     live: false,
+    fix: false, // sudah pernah dapat posisi GPS asli
+    at: 0, // waktu posisi GPS terakhir (ms)
+    manual: false, // lokasi dipilih manual di peta
     msg: "Mencari sinyal GPS",
   },
   R = 2000,
@@ -46,6 +50,7 @@ let P = {
 try {
   CT = JSON.parse(localStorage.getItem("siaga_ct") || "[]");
 } catch (e) {}
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const rad = (d) => (d * Math.PI) / 180;
 const esc = (s) =>
   String(s).replace(
@@ -145,7 +150,19 @@ function pins() {
 /* data */
 const qry = (r) => {
   const a = `(around:${r},${P.lat},${P.lng})`;
-  return `[out:json][timeout:20];(nwr${a}[amenity~"^(hospital|clinic|doctors|police|fire_station|pharmacy)$"];nwr${a}[healthcare~"^(hospital|clinic|doctor|centre|pharmacy)$"];nwr${a}[shop=chemist];);out center 150;`;
+  // satu statement per jenis, supaya batas hasil tidak memotong jenis penting
+  const f = [
+    `[amenity=hospital]`,
+    `[healthcare=hospital]`,
+    `[amenity~"^(clinic|doctors)$"]`,
+    `[healthcare~"^(clinic|doctor|centre)$"]`,
+    `[amenity=police]`,
+    `[amenity=fire_station]`,
+    `[amenity=pharmacy]`,
+    `[healthcare=pharmacy]`,
+    `[shop=chemist]`,
+  ];
+  return `[out:json][timeout:25];${f.map((x) => `nwr${a}${x};out center 60;`).join("")}`;
 };
 const typ = (t) =>
   AM[t.amenity] || HM[t.healthcare] || (t.shop === "chemist" ? "apo" : null);
@@ -186,7 +203,7 @@ async function nom() {
   for (const [q, t] of [
     ["apotek", "apo"],
     ["rumah sakit", "rs"],
-    ["klinik", "rs"],
+    ["klinik", "kl"],
     ["polisi", "pol"],
     ["pemadam kebakaran", "dam"],
   ]) {
@@ -218,7 +235,8 @@ function done(c, note) {
   info = note || "";
   err = "";
   SEL = null;
-  const f = vis()[0];
+  // utamakan fasilitas darurat, apotek hanya jika tidak ada pilihan lain
+  const f = vis().find((p) => p.t !== "apo") || vis()[0];
   if (f) SEL = f.id;
   renderAll();
   if (f) pick(f.id, !!SOS);
@@ -237,25 +255,25 @@ async function load() {
   let ok = false;
   for (const r of [R, ...[2000, 5000, 10000].filter((x) => x > R)]) {
     let els = null;
-    for (const u of OVP) {
-      const h = new URL(u).host;
-      try {
-        const res = await ft(
-          u,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: "data=" + encodeURIComponent(qry(r)),
-          },
-          16000,
-        );
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        els = (await res.json()).elements;
-        break;
-      } catch (e) {
-        info +=
-          h + ": " + (e.name === "AbortError" ? "timeout" : e.message) + ". ";
-      }
+    try {
+      // semua mirror dicoba bersamaan, yang tercepat dipakai
+      els = await Promise.any(
+        OVP.map(async (u) => {
+          const res = await ft(
+            u,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/x-www-form-urlencoded" },
+              body: "data=" + encodeURIComponent(qry(r)),
+            },
+            16000,
+          );
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return (await res.json()).elements;
+        }),
+      );
+    } catch (e) {
+      info += "Server data fasilitas tidak merespons. ";
     }
     if (id !== reqId) return;
     if (els === null) break;
@@ -329,17 +347,26 @@ async function route(p, fit) {
 function pick(id, fit) {
   SEL = id;
   const p = cur();
+  if (p) p.rtErr = false; // coba hitung ulang rute jika sebelumnya gagal
   renderFocus();
   renderList();
   pins();
   if (p) route(p, fit);
 }
 /* render */
+function ago() {
+  const s = Math.round((Date.now() - P.at) / 1000);
+  return s < 90 ? s + " detik" : Math.round(s / 60) + " menit";
+}
 function renderGps() {
   $("#gd").className = "gd" + (P.live ? " on" : "");
   $("#gs").textContent = P.live
     ? "GPS aktif, akurasi ±" + Math.round(P.acc) + " m"
-    : P.msg;
+    : P.manual
+      ? "Lokasi dipilih manual di peta"
+      : P.fix
+        ? "Sinyal GPS hilang, memakai posisi " + ago() + " lalu"
+        : P.msg;
 }
 function renderFocus() {
   const el = $("#fc"),
@@ -363,7 +390,11 @@ function renderFocus() {
   const ad = [s.tags["addr:street"], s.tags["addr:housenumber"]]
     .filter(Boolean)
     .join(" ");
-  el.innerHTML = `<div class="fname">${esc(s.name)}</div><div class="fmeta">${T[s.t].l}, arah ${dir(s.b)}${ad ? " · " + esc(ad) : ""}</div>
+  const oh = s.tags.opening_hours
+    ? " · Buka: " + (s.tags.opening_hours === "24/7" ? "24 jam" : s.tags.opening_hours)
+    : "";
+  const igd = s.tags.emergency === "yes" ? " · Ada IGD" : "";
+  el.innerHTML = `<div class="fname">${esc(s.name)}</div><div class="fmeta">${T[s.t].l}, arah ${dir(s.b)}${ad ? " · " + esc(ad) : ""}${esc(igd)}${esc(oh)}</div>
 <div class="read"><span><span class="big">${dv}</span><span class="u">${du}</span></span><span><span class="big">${mins(s)}</span><span class="u">menit</span></span></div>
 <p class="fsrc">${s.rt ? "Jarak dan waktu menurut rute jalan." : s.rtErr ? "Rute jalan tidak tersedia, memakai jarak lurus." : "Menghitung rute jalan"}</p>
 <div class="acts"><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${P.lat},${P.lng}&destination=${s.lat},${s.lng}&travelmode=driving">Buka rute di Google Maps</a>${num ? `<a class="btn" href="tel:${esc(num)}">Telepon ${esc(ph || num)}</a>` : ""}</div>`;
@@ -381,11 +412,19 @@ function renderChips() {
 }
 function renderList() {
   const el = $("#ls"),
-    v = vis();
+    v = vis(),
+    keep = document.activeElement && el.contains(document.activeElement)
+      ? document.activeElement.dataset.id
+      : null;
   let h = "";
-  if (!P.live)
+  if (!P.live && !P.manual && !P.fix)
     h +=
-      '<p class="note warn">GPS belum aktif. Hasil memakai titik cadangan, bukan posisi Anda. Izinkan lokasi lalu tekan Perbarui lokasi.</p>';
+      '<p class="note warn">GPS belum aktif. Hasil memakai titik cadangan, bukan posisi Anda. Izinkan lokasi lalu tekan Perbarui lokasi, atau ketuk peta untuk memilih lokasi Anda.</p>';
+  else if (!P.live && P.fix && !P.manual)
+    h +=
+      '<p class="note warn">Sinyal GPS hilang. Hasil memakai posisi terakhir (' +
+      ago() +
+      " lalu).</p>";
   if (status === "loading")
     h +=
       '<div style="padding:4px 20px 16px"><div class="sk"></div><div class="sk w50"></div><div class="sk"></div></div>';
@@ -399,13 +438,33 @@ function renderList() {
       .join("");
   if (info) h += `<p class="note">${esc(info)}</p>`;
   el.innerHTML = h;
+  if (keep) {
+    const b = el.querySelector(`[data-id="${keep}"]`);
+    if (b) b.focus({ preventScroll: true });
+  }
+}
+const KOND = {
+  medis: "Kondisi: darurat medis / kecelakaan.",
+  kriminal: "Kondisi: darurat keamanan / kriminal.",
+  api: "Kondisi: kebakaran.",
+  lain: "Kondisi: darurat (jenis belum dipilih).",
+};
+function locText() {
+  const q = P.lat.toFixed(6) + "," + P.lng.toFixed(6),
+    link = "https://maps.google.com/?q=" + q;
+  if (P.live)
+    return `Lokasi saya: ${link}${P.acc ? " (akurasi ±" + Math.round(P.acc) + " m)" : ""}`;
+  if (P.manual) return `Lokasi saya (dipilih manual di peta, bisa kurang tepat): ${link}`;
+  if (P.fix)
+    return `Lokasi saya (posisi GPS terakhir, ${ago()} lalu, mungkin sudah berubah): ${link}`;
+  return "Lokasi saya BELUM DIKETAHUI (GPS tidak aktif). Mohon hubungi saya.";
 }
 function msg() {
-  const n = POI[0],
-    l = n
+  const n = POI.find((p) => p.t !== "apo") || POI[0],
+    l = n && (P.live || P.manual || P.fix)
       ? `\nFasilitas terdekat: ${n.name}, ${fd(n.d)} arah ${dir(n.b)}.`
       : "";
-  return `DARURAT. Saya butuh bantuan segera.\nLokasi saya: https://maps.google.com/?q=${P.lat.toFixed(6)},${P.lng.toFixed(6)}${P.acc ? " (akurasi ±" + Math.round(P.acc) + " m)" : ""}\nWaktu: ${new Date().toLocaleString("id-ID")}${l}`;
+  return `DARURAT. Saya butuh bantuan segera.\n${KOND[$("#et").value]}\n${locText()}\nWaktu: ${new Date().toLocaleString("id-ID")}${l}`;
 }
 function renderContacts() {
   const m = msg();
@@ -413,7 +472,7 @@ function renderContacts() {
   $("#cl").innerHTML = CT.length
     ? CT.map(
         (c, i) =>
-          `<div class="ct"><b>${esc(c.n)}</b><span class="rm">${esc(c.p)}</span><div class="acts"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel(c.p)}?text=${encodeURIComponent(m)}">Kirim lewat WhatsApp</a><a class="btn sm" href="sms:${tel(c.p)}?body=${encodeURIComponent(m)}">Kirim SMS</a><button class="btn sm" type="button" data-del="${i}" aria-label="Hapus kontak ${esc(c.n)}">Hapus</button></div></div>`,
+          `<div class="ct"><b>${esc(c.n)}</b><span class="rm">${esc(c.p)}</span><div class="acts"><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${tel(c.p)}?text=${encodeURIComponent(m)}">Kirim lewat WhatsApp</a><a class="btn sm" href="sms:${tel(c.p)}${IOS ? "&" : "?"}body=${encodeURIComponent(m)}">Kirim SMS</a><button class="btn sm" type="button" data-del="${i}" aria-label="Hapus kontak ${esc(c.n)}">Hapus</button></div></div>`,
       ).join("")
     : '<p class="msg" style="color:var(--mu)">Belum ada kontak. Simpan minimal satu orang yang bisa dihubungi saat darurat.</p>';
 }
@@ -563,9 +622,29 @@ function fire() {
   renderContacts();
   $("#dc").open = true;
   $("#dm").open = true;
-  const f = vis()[0] || POI[0];
-  if (f) pick(f.id, true);
+  const f = sosTarget();
+  if (f) {
+    F = f.t; // filter ikut jenis tujuan agar daftar dan peta konsisten
+    renderChips();
+    pick(f.id, true);
+  }
+  if (!P.live && !P.manual && !P.fix)
+    $("#sd").textContent =
+      "SOS aktif, tetapi lokasi Anda belum diketahui. Telepon 112 dan sebutkan alamat Anda, atau ketuk peta untuk memilih lokasi.";
   $("#cn").focus();
+}
+function sosTarget() {
+  const pref = {
+    medis: ["rs", "kl"],
+    kriminal: ["pol"],
+    api: ["dam"],
+    lain: ["rs", "pol", "dam", "kl"],
+  }[$("#et").value];
+  for (const t of pref) {
+    const f = POI.find((p) => p.t === t);
+    if (f) return f;
+  }
+  return POI.find((p) => p.t !== "apo") || POI[0];
 }
 $("#cn").onclick = () => {
   SOS = null;
@@ -596,12 +675,15 @@ function track() {
         lng: p.coords.longitude,
         acc: p.coords.accuracy,
         live: true,
+        fix: true,
+        at: Date.now(),
+        manual: false,
         msg: "",
       };
       me.setLatLng([P.lat, P.lng]);
       ring.setLatLng([P.lat, P.lng]);
       accC.setLatLng([P.lat, P.lng]).setRadius(P.acc || 0);
-      if (first || hav(old.lat, old.lng, P.lat, P.lng) > 300) {
+      if (first || old.manual || hav(old.lat, old.lng, P.lat, P.lng) > 300) {
         first = false;
         map.setView([P.lat, P.lng], 15);
         load();
@@ -613,10 +695,10 @@ function track() {
       }
     },
     (er) => {
-      P.live = false;
+      P.live = false; // koordinat terakhir tetap disimpan (P.fix menandai itu asli)
       P.msg =
         er.code === 1
-          ? "Izin lokasi ditolak, memakai titik cadangan"
+          ? "Izin lokasi ditolak. Ketuk peta untuk memilih lokasi Anda"
           : "Sinyal GPS tidak ditemukan, memakai titik cadangan";
       renderGps();
       renderList();
@@ -628,6 +710,24 @@ function track() {
     { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
   );
 }
+map.on("click", (e) => {
+  if (P.live) return; // GPS aktif: abaikan, posisi asli lebih akurat
+  P = {
+    lat: e.latlng.lat,
+    lng: e.latlng.lng,
+    acc: null,
+    live: false,
+    fix: false,
+    at: 0,
+    manual: true,
+    msg: "",
+  };
+  me.setLatLng([P.lat, P.lng]);
+  ring.setLatLng([P.lat, P.lng]);
+  accC.setLatLng([P.lat, P.lng]).setRadius(0);
+  load();
+});
+$("#et").onchange = renderContacts;
 $("#loc").onclick = () => {
   first = true;
   track();

@@ -264,6 +264,9 @@ main {
 .sos {
   padding: 16px 20px 14px;
 }
+.etype {
+  margin: 0 0 12px;
+}
 .sosrow {
   display: flex;
   gap: 10px;
@@ -534,6 +537,7 @@ label {
   font-weight: 700;
 }
 textarea,
+select,
 input {
   width: 100%;
   min-height: 44px;
@@ -549,6 +553,7 @@ textarea {
   resize: vertical;
 }
 input:hover,
+select:hover,
 textarea:hover {
   border-color: var(--mu);
 }

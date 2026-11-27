@@ -39,6 +39,15 @@
       <main>
         <div class="panel" id="panel" tabindex="-1">
           <section class="sos" id="sc" aria-label="Kontrol SOS">
+            <div class="etype">
+              <label for="et">Jenis darurat</label>
+              <select id="et">
+                <option value="medis">Medis / kecelakaan</option>
+                <option value="kriminal">Kriminal / keamanan</option>
+                <option value="api">Kebakaran</option>
+                <option value="lain">Lainnya</option>
+              </select>
+            </div>
             <div class="sosrow">
               <button
                 class="sosbtn"
@@ -121,8 +130,9 @@
           </nav>
           <footer>
             <p class="foot">
-              Peta dan fasilitas: OpenStreetMap. Rute: OSRM. Aplikasi ini tidak
-              menggantikan layanan darurat resmi.
+              Peta dan fasilitas: OpenStreetMap. Rute: OSRM. Lokasi Anda dikirim ke
+              layanan tersebut untuk mencari fasilitas dan rute. Aplikasi ini
+              tidak menggantikan layanan darurat resmi.
             </p>
           </footer>
         </div>
