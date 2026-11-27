@@ -1,0 +1,373 @@
+{
+  "updated": "2026-11-27",
+  "region": "Daerah Istimewa Yogyakarta",
+  "facilities": [
+    {
+      "id": "rs-sardjito",
+      "t": "rs",
+      "name": "RSUP Dr. Sardjito",
+      "addr": "Jl. Kesehatan No. 1, Mlati, Sleman",
+      "lat": -7.769191,
+      "lng": 110.373441,
+      "phone": "(0274) 587333",
+      "igd24": true
+    },
+    {
+      "id": "rs-panti-rapih",
+      "t": "rs",
+      "name": "RS Panti Rapih Yogyakarta",
+      "addr": "Jl. Cik Di Tiro No. 30, Gondokusuman, Kota Yogyakarta",
+      "lat": -7.777039,
+      "lng": 110.376015,
+      "phone": "(0274) 514014",
+      "igd24": true
+    },
+    {
+      "id": "rs-bethesda",
+      "t": "rs",
+      "name": "RS Bethesda Yogyakarta",
+      "addr": "Jl. Jend. Sudirman No. 70, Gondokusuman, Kota Yogyakarta",
+      "lat": -7.782884,
+      "lng": 110.377585,
+      "phone": "(0274) 586688",
+      "igd24": true
+    },
+    {
+      "id": "rs-pku-jogja",
+      "t": "rs",
+      "name": "RS PKU Muhammadiyah Yogyakarta",
+      "addr": "Jl. KH. Ahmad Dahlan No. 20, Gondomanan, Kota Yogyakarta",
+      "lat": -7.801379,
+      "lng": 110.362155,
+      "phone": "(0274) 512653",
+      "igd24": true
+    },
+    {
+      "id": "rs-wirosaban",
+      "t": "rs",
+      "name": "RSUD Kota Yogyakarta",
+      "addr": "Jl. Wirosaban No. 1, Umbulharjo, Kota Yogyakarta",
+      "lat": -7.825627,
+      "lng": 110.378676,
+      "phone": "(0274) 371195",
+      "igd24": true
+    },
+    {
+      "id": "rs-siloam",
+      "t": "rs",
+      "name": "Siloam Hospitals Yogyakarta",
+      "addr": "Jl. Laksda Adisucipto No. 32-34, Gondokusuman, Kota Yogyakarta",
+      "lat": -7.783203,
+      "lng": 110.390886,
+      "phone": "(0274) 4600900",
+      "igd24": true
+    },
+    {
+      "id": "rs-ludira",
+      "t": "rs",
+      "name": "RS Ludira Husada Tama",
+      "addr": "Jl. Wiratama No. 4, Tegalrejo, Kota Yogyakarta",
+      "lat": -7.792508,
+      "lng": 110.352888,
+      "phone": "(0274) 620333",
+      "igd24": true
+    },
+    {
+      "id": "rs-jih",
+      "t": "rs",
+      "name": "RS JIH Yogyakarta",
+      "addr": "Jl. Ring Road Utara No. 160, Depok, Sleman",
+      "lat": -7.758803,
+      "lng": 110.403121,
+      "phone": "(0274) 4463535",
+      "igd24": true
+    },
+    {
+      "id": "rs-rsa-ugm",
+      "t": "rs",
+      "name": "RS Akademik UGM",
+      "addr": "Jl. Kabupaten, Trihanggo, Gamping, Sleman",
+      "lat": -7.743028,
+      "lng": 110.349346,
+      "phone": "(0274) 4530404",
+      "igd24": true
+    },
+    {
+      "id": "rs-sleman",
+      "t": "rs",
+      "name": "RSUD Sleman",
+      "addr": "Jl. Bhayangkara No. 48, Triharjo, Sleman",
+      "lat": -7.687924,
+      "lng": 110.342026,
+      "phone": "(0274) 868425",
+      "igd24": true
+    },
+    {
+      "id": "rs-bhayangkara",
+      "t": "rs",
+      "name": "RS Bhayangkara POLDA DIY",
+      "addr": "Jl. Solo Km 14, Kalasan, Sleman",
+      "lat": -7.766345,
+      "lng": 110.471997,
+      "phone": "(0274) 498278",
+      "igd24": true
+    },
+    {
+      "id": "rs-panti-nugroho",
+      "t": "rs",
+      "name": "RS Panti Nugroho",
+      "addr": "Jl. Kaliurang Km 17, Pakem, Sleman",
+      "lat": -7.668773,
+      "lng": 110.417595,
+      "phone": "(0274) 895186",
+      "igd24": true
+    },
+    {
+      "id": "rs-hardjolukito",
+      "t": "rs",
+      "name": "RSPAU dr. Suhardi Hardjolukito",
+      "addr": "Jl. Majapahit (Blok O), Banguntapan, Bantul",
+      "lat": -7.797167,
+      "lng": 110.41011,
+      "phone": "(0274) 444715",
+      "igd24": true
+    },
+    {
+      "id": "rs-bantul",
+      "t": "rs",
+      "name": "RSUD Panembahan Senopati",
+      "addr": "Jl. Dr. Wahidin Sudiro Husodo, Bantul",
+      "lat": -7.893028,
+      "lng": 110.337716,
+      "phone": "(0274) 367386",
+      "igd24": true
+    },
+    {
+      "id": "rs-wates",
+      "t": "rs",
+      "name": "RSUD Wates",
+      "addr": "Jl. Tentara Pelajar No. 5, Wates, Kulon Progo",
+      "lat": -7.858272,
+      "lng": 110.147304,
+      "phone": "(0274) 773169",
+      "igd24": true
+    },
+    {
+      "id": "rs-wonosari",
+      "t": "rs",
+      "name": "RSUD Wonosari",
+      "addr": "Jl. Taman Bakti No. 6, Wonosari, Gunungkidul",
+      "lat": -7.96165,
+      "lng": 110.602779,
+      "phone": "(0274) 391007",
+      "igd24": true
+    },
+    {
+      "id": "pol-polda-diy",
+      "t": "pol",
+      "name": "Polda DIY",
+      "addr": "Jl. Padjadjaran (Ring Road Utara), Depok, Sleman",
+      "lat": -7.758083,
+      "lng": 110.400847,
+      "phone": "(0274) 884444"
+    },
+    {
+      "id": "pol-jogja",
+      "t": "pol",
+      "name": "Polresta Yogyakarta",
+      "addr": "Jl. Reksobayan No. 1, Gondomanan, Kota Yogyakarta",
+      "lat": -7.79926,
+      "lng": 110.3628,
+      "phone": "(0274) 543920"
+    },
+    {
+      "id": "pol-sleman",
+      "t": "pol",
+      "name": "Polresta Sleman",
+      "addr": "Jl. Magelang Km 12,5, Tridadi, Sleman",
+      "lat": -7.696879,
+      "lng": 110.346571,
+      "phone": "(0274) 868410"
+    },
+    {
+      "id": "pol-bantul",
+      "t": "pol",
+      "name": "Polres Bantul",
+      "addr": "Jl. Jend. Sudirman No. 202, Bantul",
+      "lat": -7.889588,
+      "lng": 110.326866,
+      "phone": "(0274) 367410"
+    },
+    {
+      "id": "pol-kulon-progo",
+      "t": "pol",
+      "name": "Polres Kulon Progo",
+      "addr": "Jl. Raya Wates - Yogyakarta Km 2, Pengasih, Kulon Progo",
+      "lat": -7.866705,
+      "lng": 110.175254,
+      "phone": "(0274) 773110"
+    },
+    {
+      "id": "pol-gunungkidul",
+      "t": "pol",
+      "name": "Polres Gunungkidul",
+      "addr": "Jl. Mgr. Sugiyo Pranoto No. 15, Wonosari, Gunungkidul",
+      "lat": -7.970694,
+      "lng": 110.605584,
+      "phone": "(0274) 391110"
+    },
+    {
+      "id": "pol-depok-timur",
+      "t": "pol",
+      "name": "Polsek Depok Timur",
+      "addr": "Jl. Padjadjaran, Condongcatur, Depok, Sleman",
+      "lat": -7.762723,
+      "lng": 110.415433,
+      "phone": "110"
+    },
+    {
+      "id": "pol-depok-barat",
+      "t": "pol",
+      "name": "Polsek Depok Barat",
+      "addr": "Jl. Laksda Adisucipto Km 6, Depok, Sleman",
+      "lat": -7.783395,
+      "lng": 110.405598,
+      "phone": "110"
+    },
+    {
+      "id": "pol-bulaksumur",
+      "t": "pol",
+      "name": "Polsek Bulaksumur",
+      "addr": "Jl. Persatuan, Caturtunggal, Depok, Sleman",
+      "lat": -7.766093,
+      "lng": 110.378524,
+      "phone": "110"
+    },
+    {
+      "id": "pol-mlati",
+      "t": "pol",
+      "name": "Polsek Mlati",
+      "addr": "Jl. Gajah Mada No. 3, Tlogoadi, Mlati, Sleman",
+      "lat": -7.734166,
+      "lng": 110.329024,
+      "phone": "110"
+    },
+    {
+      "id": "pol-umbulharjo",
+      "t": "pol",
+      "name": "Polsek Umbulharjo",
+      "addr": "Jl. Menteri Supeno No. 105, Umbulharjo, Kota Yogyakarta",
+      "lat": -7.817023,
+      "lng": 110.38577,
+      "phone": "110"
+    },
+    {
+      "id": "pol-gamping",
+      "t": "pol",
+      "name": "Polsek Gamping",
+      "addr": "Jl. Yogyakarta - Wates Km 5, Gamping, Sleman",
+      "lat": -7.802482,
+      "lng": 110.313737,
+      "phone": "110"
+    },
+    {
+      "id": "pol-ngaglik",
+      "t": "pol",
+      "name": "Polsek Ngaglik",
+      "addr": "Jl. Kaliurang Km 9,5, Sardonoharjo, Ngaglik, Sleman",
+      "lat": -7.723806,
+      "lng": 110.401391,
+      "phone": "110"
+    },
+    {
+      "id": "dam-balaikota",
+      "t": "dam",
+      "name": "Damkar Balai Kota Yogyakarta",
+      "addr": "Jl. Kenari No. 56, Umbulharjo, Kota Yogyakarta",
+      "lat": -7.799546,
+      "lng": 110.391867,
+      "phone": "(0274) 587101"
+    },
+    {
+      "id": "dam-kyai-mojo",
+      "t": "dam",
+      "name": "Pos Damkar Kyai Mojo",
+      "addr": "Jl. Kyai Mojo No. 70C, Tegalrejo, Kota Yogyakarta",
+      "lat": -7.782143,
+      "lng": 110.355239,
+      "phone": "(0274) 587101"
+    },
+    {
+      "id": "dam-ugm",
+      "t": "dam",
+      "name": "Pos Damkar UGM",
+      "addr": "Jl. Colombo No. 3, Depok, Sleman",
+      "lat": -7.775993,
+      "lng": 110.379387,
+      "phone": "(0274) 868351"
+    },
+    {
+      "id": "dam-sleman",
+      "t": "dam",
+      "name": "Mako Damkar Sleman",
+      "addr": "Jl. Candi Gebang, Beran, Tridadi, Sleman",
+      "lat": -7.717583,
+      "lng": 110.355276,
+      "phone": "(0274) 868351"
+    },
+    {
+      "id": "dam-godean",
+      "t": "dam",
+      "name": "Pos Damkar Godean",
+      "addr": "Sidoagung, Godean, Sleman",
+      "lat": -7.769515,
+      "lng": 110.300528,
+      "phone": "(0274) 868351"
+    },
+    {
+      "id": "dam-bantul",
+      "t": "dam",
+      "name": "Mako Damkar Bantul",
+      "addr": "Jl. Prof. Dr. Soepomo, Palbapang, Bantul",
+      "lat": -7.899577,
+      "lng": 110.322042,
+      "phone": "(0274) 6462100"
+    },
+    {
+      "id": "dam-kasihan",
+      "t": "dam",
+      "name": "Pos Damkar Sektor Kasihan",
+      "addr": "Tamantirto, Kasihan, Bantul",
+      "lat": -7.829288,
+      "lng": 110.335804,
+      "phone": "(0274) 6462100"
+    },
+    {
+      "id": "dam-banguntapan",
+      "t": "dam",
+      "name": "Pos Damkar Sektor Banguntapan",
+      "addr": "Banguntapan, Bantul",
+      "lat": -7.829793,
+      "lng": 110.417653,
+      "phone": "(0274) 6462100"
+    },
+    {
+      "id": "dam-kulon-progo",
+      "t": "dam",
+      "name": "Mako Damkar Kulon Progo",
+      "addr": "Jl. Sugiman, Margosari, Pengasih, Kulon Progo",
+      "lat": -7.856233,
+      "lng": 110.165111,
+      "phone": "(0274) 775113"
+    },
+    {
+      "id": "dam-gunungkidul",
+      "t": "dam",
+      "name": "Pos Induk Damkar Wonosari",
+      "addr": "Siraman, Wonosari, Gunungkidul",
+      "lat": -7.971585,
+      "lng": 110.580387,
+      "phone": "(0274) 391113"
+    }
+  ]
+}

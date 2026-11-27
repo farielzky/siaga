@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <title>SIAGA: SOS dan fasilitas darurat terdekat</title>
+    <title>SIAGA Rantau Jogja — Asisten Darurat Mahasiswa &amp; Pendatang DIY</title>
     <script>
       try {
         document.documentElement.dataset.theme =
@@ -27,25 +27,42 @@
     <a class="skip" href="#panel">Lewati ke panel darurat</a>
     <div class="app">
       <header class="top">
-        <h1 class="brand"><i aria-hidden="true"></i>SIAGA</h1>
+        <div class="brandbox">
+          <h1 class="brand"><i aria-hidden="true"></i>SIAGA <span>RANTAU</span></h1>
+          <span class="tag">DIY · Jogja</span>
+        </div>
         <p class="gps" id="gps" role="status">
           <span class="gd" id="gd" aria-hidden="true"></span
           ><span id="gs">Mencari sinyal GPS</span>
         </p>
-        <button class="btn sm" id="th" type="button" aria-pressed="false">
+        <button class="btn sm ghost" id="th" type="button" aria-pressed="false">
           Mode gelap
         </button>
       </header>
       <main>
         <div class="panel" id="panel" tabindex="-1">
-          <section class="sos" id="sc" aria-label="Kontrol SOS">
+          <section class="hero" aria-label="Konteks aplikasi">
+            <p class="hero-title">Asisten Darurat Mahasiswa &amp; Anak Kos Jogja</p>
+            <p class="hero-desc">
+              Temukan RS IGD 24 jam, Polisi, dan Damkar terdekat di D.I.
+              Yogyakarta lalu kirim titik GPS ke wali atau teman kos lewat
+              WhatsApp.
+            </p>
+            <div class="steps-mini" aria-label="Alur penggunaan">
+              <span><b>1</b> Aktifkan GPS / ketuk peta</span>
+              <span><b>2</b> Cek rute terdekat</span>
+              <span><b>3</b> Tahan SOS ke WhatsApp</span>
+            </div>
+          </section>
+
+          <section class="card sos" id="sc" aria-label="Kontrol SOS">
             <div class="etype">
-              <label for="et">Jenis darurat</label>
+              <label for="et">Jenis kejadian darurat</label>
               <select id="et">
-                <option value="medis">Medis / kecelakaan</option>
-                <option value="kriminal">Kriminal / keamanan</option>
-                <option value="api">Kebakaran</option>
-                <option value="lain">Lainnya</option>
+                <option value="medis">Sakit mendadak / kecelakaan di jalan</option>
+                <option value="kriminal">Keamanan / tindak kriminal / jalan sepi</option>
+                <option value="api">Kebakaran / korsleting listrik kos</option>
+                <option value="lain">Darurat lainnya (butuh bantuan cepat)</option>
               </select>
             </div>
             <div class="sosrow">
@@ -56,59 +73,78 @@
                 aria-describedby="sd"
               >
                 <span class="fill" id="fl"></span
-                ><span class="lbl"
-                  >SOS</span
-                ></button
-              ><a class="btn" href="tel:112">Telepon 112</a>
+                ><span class="lbl">
+                  <strong>SOS</strong>
+                  <small>Tahan 1,5 detik untuk aktifkan</small>
+                </span></button
+              ><a class="btn call112" href="tel:112">112<small>Darurat</small></a>
             </div>
             <p class="sosnote" id="sd" role="status">
-              Rute ke fasilitas terdekat dibuka dan pesan berisi koordinat Anda
-              disiapkan.
+              Tahan SOS 1,5 detik untuk memilih fasilitas terdekat sesuai
+              kejadian dan menyiapkan pesan WhatsApp berisi koordinat Anda.
             </p>
             <div class="sosrun">
-              <span class="timer" id="tm" aria-hidden="true">00:00</span
-              ><button class="btn" id="cn" type="button">Batalkan SOS</button>
+              <div class="sosrun-left">
+                <span class="pulse-badge">SOS AKTIF</span>
+                <span class="timer" id="tm" aria-hidden="true">00:00</span>
+              </div>
+              <button class="btn" id="cn" type="button">Batalkan SOS</button>
             </div>
           </section>
-          <section class="sec focus" aria-labelledby="fh">
-            <h2 class="lab" id="fh">Tujuan terpilih</h2>
+
+          <section class="card focus" aria-labelledby="fh">
+            <div class="sec-head">
+              <h2 class="lab" id="fh">Rujukan terdekat terpilih</h2>
+              <span class="pill-src">OSRM + Google Maps</span>
+            </div>
             <div id="fc" aria-live="polite"></div>
           </section>
-          <section class="sec" aria-labelledby="lh">
-            <h2 class="vh" id="lh">Fasilitas di sekitar Anda</h2>
+
+          <section class="card listcard" aria-labelledby="lh">
+            <div class="sec-head">
+              <h2 class="lab" id="lh">Fasilitas darurat di DIY</h2>
+            </div>
             <div
               class="flt"
               id="ch"
               role="group"
-              aria-label="Jenis fasilitas"
+              aria-label="Filter jenis fasilitas"
             ></div>
             <div id="ls"></div>
           </section>
-          <details class="fold" id="dm">
-            <summary>Pesan darurat</summary>
+
+          <details class="card fold" id="dm">
+            <summary>
+              <span>Pesan WhatsApp darurat</span>
+              <span class="sum-sub">Otomatis berisi koordinat</span>
+            </summary>
             <div class="fb">
-              <label for="ms">Teks yang akan dikirim</label
+              <label for="ms">Pratinjau teks yang akan dikirim</label
               ><textarea id="ms" readonly></textarea>
               <div class="acts" style="margin-top: 10px">
-                <button class="btn" id="cp" type="button">Salin pesan</button
-                ><button class="btn pri" id="sh" type="button">
-                  Bagikan pesan
-                </button>
+                <a class="btn pri" id="wa" target="_blank" rel="noopener"
+                  >Kirim via WhatsApp</a
+                ><button class="btn" id="cp" type="button">Salin teks</button
+                ><button class="btn" id="sh" type="button">Bagikan</button>
               </div>
             </div>
           </details>
-          <details class="fold" id="dc">
-            <summary>Kontak darurat</summary>
+
+          <details class="card fold" id="dc">
+            <summary>
+              <span>Kontak wali &amp; teman kos</span>
+              <span class="sum-badge" id="cc">0 tersimpan</span>
+            </summary>
             <div class="fb">
               <div id="cl"></div>
               <div class="form">
                 <div>
-                  <label for="cn1">Nama</label
-                  ><input id="cn1" autocomplete="off" />
+                  <label for="cn1">Nama (mis. Ibu Kos / Orang Tua)</label>
+                  <input id="cn1" placeholder="Contoh: Ibu Kos / Budi" autocomplete="off" />
                 </div>
                 <div>
-                  <label for="cp1">Nomor telepon</label
-                  ><input
+                  <label for="cp1">Nomor WhatsApp / HP</label>
+                  <input
                     id="cp1"
                     inputmode="tel"
                     placeholder="08xxxxxxxxxx"
@@ -116,39 +152,61 @@
                   />
                 </div>
                 <button class="btn pri" id="ad" type="button">
-                  Simpan kontak
+                  Simpan kontak darurat
                 </button>
               </div>
               <p class="err" id="ce" role="alert" hidden></p>
             </div>
           </details>
-          <nav class="nums" aria-label="Nomor darurat nasional">
+
+          <nav class="card nums" aria-label="Nomor darurat nasional">
             <a href="tel:112"><b>112</b>Darurat umum</a
             ><a href="tel:110"><b>110</b>Polisi</a
             ><a href="tel:113"><b>113</b>Pemadam</a
             ><a href="tel:119"><b>119</b>Ambulans</a>
           </nav>
+
           <footer>
             <p class="foot">
-              Peta dan fasilitas: OpenStreetMap. Rute: OSRM. Lokasi Anda dikirim ke
-              layanan tersebut untuk mencari fasilitas dan rute. Aplikasi ini
-              tidak menggantikan layanan darurat resmi.
+              SIAGA Rantau · Cakupan data: Daerah Istimewa Yogyakarta (<span
+                id="du"
+                >data lokal</span
+              >). Peta: OpenStreetMap. Rute mobil &amp; jarak: OSRM (koordinat
+              dikirim ke OSRM). Nomor telepon dan status IGD 24 jam dapat
+              berubah. Aplikasi ini tidak menggantikan layanan darurat resmi.
             </p>
           </footer>
         </div>
+
         <section class="mapwrap" aria-label="Peta lokasi dan fasilitas">
           <div id="map"></div>
           <div class="mctl">
-            <div class="seg" id="rg" role="group" aria-label="Radius pencarian">
-              <button type="button" data-r="1000" aria-pressed="false">
-                1 km</button
-              ><button type="button" data-r="2000" aria-pressed="true">
-                2 km</button
-              ><button type="button" data-r="5000" aria-pressed="false">
-                5 km
-              </button>
-            </div>
-            <button class="mbtn" id="loc" type="button">Perbarui lokasi</button>
+            <button class="mbtn pri" id="loc" type="button">GPS saya</button>
+            <button
+              class="mbtn"
+              id="pickmap"
+              type="button"
+              aria-pressed="false"
+            >
+              Ketuk peta
+            </button>
+            <select
+              class="msel"
+              id="preset"
+              aria-label="Pilih titik area kampus atau simulasi"
+            >
+              <option value="">Pindah cepat ke area...</option>
+              <option value="-7.7713,110.3775">Area UGM / Pogung</option>
+              <option value="-7.7623,110.4092">Area UPN / Condongcatur</option>
+              <option value="-7.8114,110.3216">Area UMY / Kasihan</option>
+              <option value="-7.6878,110.4153">Area UII / Jakal Km 14</option>
+              <option value="-7.7829,110.3671">Pusat Kota (Tugu Jogja)</option>
+              <option value="-7.7058,110.6015">Uji luar DIY (Klaten &gt;30 km)</option>
+            </select>
+          </div>
+          <div class="mhint" id="mhint" hidden>
+            Mode pilih titik aktif: ketuk di mana saja pada peta untuk
+            memindahkan lokasi simulasi.
           </div>
         </section>
       </main>
